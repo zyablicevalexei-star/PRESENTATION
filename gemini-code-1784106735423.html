@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Физика в Реальной Жизни — Интерактивный Курс</title>
+    <style>
+        /* Общие стили */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: #f0f4f8;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        /* Большой контейнер презентации */
+        .presentation-container {
+            width: 1350px;
+            height: 760px;
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 60px 80px;
+            transition: background 0.5s ease;
+        }
+
+        /* Геометрия фона */
+        .bg-element {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .bg-circle-1 {
+            width: 400px;
+            height: 400px;
+            top: -150px;
+            left: -150px;
+            background: rgba(79, 70, 229, 0.04);
+        }
+
+        .bg-circle-2 {
+            width: 600px;
+            height: 600px;
+            bottom: -200px;
+            right: -150px;
+            border: 2px dashed rgba(79, 70, 229, 0.08);
+            background: transparent;
+        }
+
+        /* Слайды */
+        .slide {
+            position: absolute;
+            top: 60px;
+            left: 80px;
+            right: 80px;
+            bottom: 140px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .slide-header {
+            font-size: 42px;
+            font-weight: 700;
+            color: #1e1b4b;
+            margin-bottom: 30px;
+            border-left: 6px solid #4f46e5;
+            padding-left: 20px;
+            line-height: 1.2;
+        }
+
+        .slide-body {
+            display: flex;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .slide-text {
+            flex: 1.3;
+            font-size: 21px;
+            color: #4b5563;
+            line-height: 1.6;
+        }
+
+        .slide-text p {
+            margin-bottom: 15px;
+        }
+
+        /* Увеличенные изображения */
+        .slide-image-area {
+            flex: 0.9;
+            height: 360px;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.04);
+        }
+
+        .slide-image-area img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Котик */
+        .character-container {
+            position: absolute;
+            bottom: 30px;
+            right: 80px;
+            width: 240px;
+            height: 240px;
+            z-index: 10;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        .character-img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            mix-blend-mode: multiply;
+            filter: contrast(1.1) brightness(1.02);
+            transition: transform 0.3s ease;
+        }
+
+        /* Облачко мыслей котика */
+        .speech-bubble {
+            position: absolute;
+            bottom: 220px;
+            right: 200px;
+            background: #1e1b4b;
+            color: #ffffff;
+            padding: 20px 24px;
+            border-radius: 20px;
+            border-bottom-right-radius: 0;
+            width: 320px;
+            font-size: 16px;
+            line-height: 1.4;
+            box-shadow: 0 15px 35px rgba(30, 27, 75, 0.2);
+            z-index: 11;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            opacity: 0;
+            transform: scale(0.9);
+            transform-origin: bottom right;
+        }
+
+        .speech-bubble.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            right: 0;
+            border-width: 8px 8px 0 0;
+            border-style: solid;
+            border-color: #1e1b4b transparent;
+        }
+
+        /* Навигация */
+        .controls {
+            position: absolute;
+            bottom: 40px;
+            left: 80px;
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            z-index: 10;
+        }
+
+        .btn {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            color: #4f46e5;
+            padding: 12px 24px;
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover {
+            background: #f8fafc;
+            border-color: #4f46e5;
+        }
+
+        .progress-dots {
+            display: flex;
+            gap: 8px;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #cbd5e1;
+            transition: background 0.3s ease;
+        }
+
+        .dot.active {
+            background: #4f46e5;
+            width: 28px;
+            border-radius: 4px;
+        }
+
+        .hint {
+            position: absolute;
+            bottom: 45px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 14px;
+            color: #94a3b8;
+            pointer-events: none;
+            letter-spacing: 0.5px;
+        }
+
+        /* Анимация */
+        @keyframes jump {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-25px); }
+        }
+
+        .jump-animation {
+            animation: jump 0.4s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="presentation-container" id="deck">
+        <div class="bg-element bg-circle-1"></div>
+        <div class="bg-element bg-circle-2"></div>
+
+        <div class="slide active" 
+             data-speech="Привет! Давай разберем, как физика управляет нашим днем. Без скучных формул, только интересные факты!" 
+             data-img="https://i.pinimg.com/originals/dc/97/72/dc977238a0a2bdabef590df31601c79d.png?nii=t">
+            <div class="slide-header" style="border: none; padding-left: 0; font-size: 54px; margin-top: 20px;">
+                Физика вокруг нас <br><span style="color: #4f46e5;">Простые ответы на сложные вопросы</span>
+            </div>
+            <div class="slide-body">
+                <div class="slide-text">
+                    <p style="font-size: 24px; margin-bottom: 20px;">Почему происходят привычные вещи? Разбираем 8 любопытных бытовых моментов с научной точки зрения.</p>
+                    <p style="font-size: 16px; color: #94a3b8;">Кликай мышкой в любой точке экрана или используй стрелки на клавиатуре.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" 
+             data-speech="Весь секрет свиста — в быстром движении пара через узкое препятствие!" 
+             data-img="https://avatars.mds.yandex.net/i?id=b569da7b6acce555da9464ccc422ba56ea0314df-12937496-images-thumbs&n=13">
+            <div class="slide-header">Момент №1: Почему свистит чайник?</div>
+            <div class="slide-body">
+                <div class="slide-text">
+                    <p>Когда вода закипает, она превращается в пар. Этот пар занимает невероятно много места — примерно в 1600 раз больше, чем сама вода!</p>
+                    <p>Внутри чайника мгновенно вырастает давление. Пару становится тесно, и он на огромной скорости вырывается через узкую щель свистка. Быстрый поток пара начинает вибрировать, заставляя дрожать воздух вокруг — этот звук мы и слышим.</p>
+                </div>
+                <div class="slide-image-area">
+                    <img src="https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=600&q=80" alt="Кипящий чайник">
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" 
+             data-speech="Держись крепче! Наше тело всегда стремится продолжить движение, даже если автобус уже затормозил." 
+             data-img="https://media1.tenor.com/m/h_sY4JIPNNkAAAAC/cat-meme-running.gif">
+            <div class="slide-header">Момент №2: Почему мы падаем в автобусе?</div>
+            <div class="slide-body">
+                <div class="slide-text">
+                    <p>Знакомая история: автобус резко тормозит, а всех пассажиров по инерции тянет вперед. Почему так происходит?</p>
+                    <p>Это закон <strong>инерции</strong> — свойство любого тела сохранять свою скорость. Твои ноги плотно стоят на полу автобуса и тормозят вместе с ним. А вот верхняя часть тела по законам физики продолжает лететь вперед с прежней скоростью.</p>
+                </div>
+                <div class="slide-image-area">
+                    <img src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=600&q=80" alt="Автобус">
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" 
+             data-speech="Экран реагирует не на силу нажатия, а на электричество в твоих пальцах!" 
+             data-img="https://i.pinimg.com/originals/dc/97/72/dc977238a0a2bdabef590df31601c79d.png?nii=t">
+            <div class="slide-header">Момент №3: Как экран смартфона понимает палец?</div>
+            <div class="slide-body">
+                <div class="slide-text">
+                    <p>Современные экраны называют емкостными. По их углам течет очень слабый электрический ток, создавая невидимое поле над стеклом.</p>
+                    <p>Так как человек отлично проводит электричество, при касании пальцем часть этого заряда буквально «утекает» в нас. Чувствительный сенсор телефона мгновенно находит точку, где упал заряд, и понимает, куда именно ты нажал.</p>
+                </div>
+                <div class="slide-image-area">
+                    <img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=600&q=80" alt="Смартфон">
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" 
+             data-speech="Лёд легче воды из-за своей особой структуры. И это спасает жизни всем рыбам на планете!" 
+             data-img="https://avatars.mds.yandex.net/i?id=b569da7b6acce555da9464ccc422ba56ea0314df-12937496-images-thumbs&n=13">
+            <div class="slide-header">Момент №4: Почему лёд не тонет в воде?</div>
+            <div class="slide-body">
+                <div class="slide-text">
+                    <p>Большинство веществ при охлаждении сжимаются и становятся тяжелее. Но вода ведет себя удивительным образом!</p>
+                    <p>Когда она замерзает, её молекулы выстраиваются в красивую решетку с множеством пустых мест внутри. Объем льда увеличивается, а плотность падает. В итоге лед становится легче воды и плавает на поверхности, защищая озера от полного промерзания.</p>
+                </div>
+                <div class="slide-image-area">
+                    <img src="https://images.unsplash.com/photo-1516331138075-f3ad15d68cd5?auto=format&fit=crop&w=600&q=80" alt="Айсберг">
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" 
+             data-speech="Вода или сок кожуры работают как смазка, полностью убирая сцепление обуви с полом." 
+             data-img="https://media1.tenor.com/m/h_sY4JIPNNkAAAAC/cat-meme-running.gif">
+            <div class="slide-header">Момент №5: Падение на банановой кожуре</div>
+            <div class="slide-body">
+                <div class="slide-text">
+                    <p>Почему так легко поскользнуться на мокром полу или банановой кожуре? Дело в резком исчезновении силы трения.</p>
+                    <p>Обычно микроскопические неровности твоей подошвы цепляются за неровности пола. Но тонкий слой воды или скользкий сок кожуры заполняют эти щели, создавая жидкую прослойку. Подошва больше не касается пола, трение пропадает, и ноги разъезжаются.</p>
+                </div>
+                <div class="slide-image-area">
+                    <img src="https://images.unsplash.com/photo-1482862549707-f63cb32c5fd9?auto=format&fit=crop&w=600&q=80" alt="Скользко">
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" 
+             data-speech="Природа любит беспорядок. Есть миллион способов запутать провод и только один — сохранить его аккуратным." 
+             data-img="https://i.pinimg.com/originals/dc/97/72/dc977238a0a2bdabef590df31601c79d.png?nii=t">
+            <div class="slide-header">Момент №6: Вечно запутанные наушники</div>
+            <div class="slide-body">
+                <div class="slide-text">
+                    <p>Почему аккуратно сложенные провода в кармане всегда превращаются в клубок? Это яркий пример закона <strong>энтропии</strong> (стремления к беспорядку).</p>
+                    <p>В физическом мире хаос всегда побеждает порядок просто потому, что вариантов беспорядка математически гораздо больше. При ходьбе карман трясется, провод совершает случайные движения и неизбежно стремится к наиболее вероятному состоянию — сложному узлу.</p>
+                </div>
+                <div class="slide-image-area">
+                    <img src="https://images.unsplash.com/photo-1613040809024-b4ef7ba99bc3?auto=format&fit=crop&w=600&q=80" alt="Наушники">
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" 
+             data-speech="Присоска держится не сама по себе. Её прижимает тяжелый воздух нашей атмосферы!" 
+             data-img="https://avatars.mds.yandex.net/i?id=b569da7b6acce555da9464ccc422ba56ea0314df-12937496-images-thumbs&n=13">
+            <div class="slide-header">Момент №7: Секрет обычной присоски</div>
+            <div class="slide-body">
+                <div class="slide-text">
+                    <p>Когда ты прижимаешь резиновую присоску к стеклу, ты выталкиваешь из-под неё практически весь воздух, создавая там пустоту (вакуум).</p>
+                    <p>Давление изнутри становится нулевым. В этот момент на присоску снаружи начинает давить обычный атмосферный воздух. И давит он прилично — с силой около 1 килограмма на каждый квадратный сантиметр площади!</p>
+                </div>
+                <div class="slide-image-area">
+                    <img src="https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=600&q=80" alt="Инженерный вакуум">
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" 
+             data-speech="Изогнутая форма крыла заставляет воздух сверху двигаться быстрее, что и поднимает тяжелый самолет вверх." 
+             data-img="https://i.pinimg.com/originals/dc/97/72/dc977238a0a2bdabef590df31601c79d.png?nii=t">
+            <div class="slide-header">Момент №8: Как летит огромный самолет?</div>
+            <div class="slide-body">
+                <div class="slide-text">
+                    <p>Тяжеленный стальной лайнер держится в воздухе благодаря разнице давлений. Всё дело в особой, слегка изогнутой форме крыла.</p>
+                    <p>Потоки воздуха сверху крыла вынуждены двигаться быстрее, чем снизу. По законам аэродинамики, там, где скорость воздуха выше, его давление падает. Возникает разница давлений: воздух снизу давит сильнее и буквально выталкивает самолет вверх.</p>
+                </div>
+                <div class="slide-image-area">
+                    <img src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=600&q=80" alt="Самолет">
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" 
+             data-speech="Надеюсь, теперь мир вокруг стал для тебя чуточку понятнее. Задавай вопросы 'почему' почаще!" 
+             data-img="https://avatars.mds.yandex.net/i?id=b569da7b6acce555da9464ccc422ba56ea0314df-12937496-images-thumbs&n=13">
+            <div class="slide-header">Физика — это просто и увлекательно</div>
+            <div class="slide-body">
+                <div class="slide-text">
+                    <p>За каждым привычным событием — будь то закипание чайника, запуск смартфона или полет птицы — стоят логичные и понятные правила природы.</p>
+                    <p>Умение замечать эти детали превращает обычную прогулку в настоящее исследование. Спасибо за внимание и до новых встреч!</p>
+                </div>
+                <div class="slide-image-area">
+                    <img src="https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=600&q=80" alt="Учеба">
+                </div>
+            </div>
+        </div>
+
+        <div class="speech-bubble" id="bubble">...</div>
+        <div class="character-container" id="character-container">
+            <img class="character-img" id="character-img" src="" alt="Профессор Мяфф">
+        </div>
+
+        <div class="controls">
+            <button class="btn" id="prev-btn">Назад</button>
+            <div class="progress-dots" id="dots-container"></div>
+        </div>
+
+        <div class="hint">Кликни в любом месте, чтобы продолжить</div>
+    </div>
+
+    <script>
+        const deck = document.getElementById('deck');
+        const slides = document.querySelectorAll('.slide');
+        const bubble = document.getElementById('bubble');
+        const charImg = document.getElementById('character-img');
+        const charContainer = document.getElementById('character-container');
+        const dotsContainer = document.getElementById('dots-container');
+        const prevBtn = document.getElementById('prev-btn');
+
+        let currentSlide = 0;
+
+        slides.forEach((_, index) => {
+            const dot = document.createElement('div');
+            dot.classList.add('dot');
+            if (index === 0) dot.classList.add('active');
+            dotsContainer.appendChild(dot);
+        });
+
+        const dots = document.querySelectorAll('.dot');
+
+        function showSlide(index) {
+            slides[currentSlide].classList.remove('active');
+            dots[currentSlide].classList.remove('active');
+
+            currentSlide = index;
+
+            slides[currentSlide].classList.add('active');
+            dots[currentSlide].classList.add('active');
+
+            const speechText = slides[currentSlide].getAttribute('data-speech');
+            const catImgSrc = slides[currentSlide].getAttribute('data-img');
+
+            bubble.classList.remove('visible');
+            setTimeout(() => {
+                bubble.innerText = speechText;
+                bubble.classList.add('visible');
+            }, 150);
+
+            charContainer.classList.remove('jump-animation');
+            void charContainer.offsetWidth;
+            charContainer.classList.add('jump-animation');
+
+            charImg.src = catImgSrc;
+        }
+
+        document.body.addEventListener('click', (e) => {
+            if (e.target.id === 'prev-btn') return;
+            if (currentSlide < slides.length - 1) {
+                showSlide(currentSlide + 1);
+            } else {
+                showSlide(0);
+            }
+        });
+
+        prevBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (currentSlide > 0) {
+                showSlide(currentSlide - 1);
+            } else {
+                showSlide(slides.length - 1);
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                if (currentSlide < slides.length - 1) showSlide(currentSlide + 1);
+                else showSlide(0);
+            } else if (e.key === 'ArrowLeft') {
+                if (currentSlide > 0) showSlide(currentSlide - 1);
+                else showSlide(slides.length - 1);
+            }
+        });
+
+        showSlide(0);
+    </script>
+</body>
+</html>
